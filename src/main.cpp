@@ -26,6 +26,11 @@ void log(string msg)
     cout << "[GAME LOG] - " + msg << endl;
 }
 
+void save_rail_map(string rail_map)
+{
+    SaveFileText("resources/world/rail_map.txt", rail_map.c_str());
+}
+
 struct WorldRect
 {
     float left, right, top, bottom;
@@ -957,7 +962,7 @@ int main()
     // 3 = tutorial
     // 4 = settings
     // 5 = credits
-    int stage = 1;
+    int stage = 2;
     int tile_scale = 5;
     string world_map_path = "resources/world/map.txt";
     string rail_map_path = "resources/world/rail_map.txt";
@@ -982,6 +987,7 @@ int main()
     if (stage == 1)
     {
         // main menu
+
         world_map_path = "resources/world/main_menu/map.txt";
         rail_map_path = "resources/world/main_menu/rail_map.txt";
         world_map = LoadFileText(world_map_path.c_str());
@@ -1010,7 +1016,6 @@ int main()
         framesCounter++; // Increment the frame counter
 
         BeginDrawing(); // Start drawing the frame
-
         // Clear the background and set up the camera
         BeginMode2D(camera);
         ClearBackground(BLUE);
@@ -1132,6 +1137,6 @@ int main()
 
         EndDrawing();
     }
-
+    save_rail_map(rail_map);
     CloseWindow();
 }
