@@ -93,6 +93,10 @@ string get_tile(float raw_x, float raw_y, const string &rail_map, const string &
     {
         return "rock";
     }
+    if (world_tile == '_')
+    {
+        return "concrete";
+    }
     if (world_tile == ' ')
     {
         return "ocean";
@@ -324,6 +328,7 @@ class terrain
 public:
     Texture2D sand = LoadTexture("resources/images/terrain/sand/sand.png");
     Texture2D rock = LoadTexture("resources/images/terrain/rock/rock.png");
+    Texture2D concrete = LoadTexture("resources/images/terrain/concrete/concrete.png");
     Texture2D grass1 = LoadTexture("resources/images/terrain/grass/grass1.png");
     Texture2D grass2 = LoadTexture("resources/images/terrain/grass/grass2.png");
     Texture2D grass3 = LoadTexture("resources/images/terrain/grass/grass3.png");
@@ -351,6 +356,10 @@ public:
     void draw_sand(float x, float y)
     {
         DrawTexturePro(sand, {0.0f, 0.0f, (float)sand.width, (float)sand.height}, Rectangle{x, y, (float)sand.width * tile_scale, (float)sand.height * tile_scale}, Vector2{0, 0}, 0, WHITE);
+    }
+    void draw_concrete(float x, float y)
+    {
+        DrawTexturePro(concrete, {0.0f, 0.0f, (float)concrete.width, (float)concrete.height}, Rectangle{x, y, (float)concrete.width * tile_scale, (float)concrete.height * tile_scale}, Vector2{0, 0}, 0, WHITE);
     }
     void draw_rock(float x, float y)
     {
@@ -397,6 +406,10 @@ public:
                 else if (world_map[index] == '@')
                 {
                     draw_rock(location_x, location_y);
+                }
+                else if (world_map[index] == '_')
+                {
+                    draw_concrete(location_x, location_y);
                 }
             }
         }
@@ -494,8 +507,8 @@ private:
     Texture2D skin = LoadTexture("resources/images/player/Kara/kara-walk.png");
     int anim_frame = 0;
     int facing = -1;
-    float location_x = 38050.0f;
-    float location_y = 43900.0f;
+    float location_x = 38077.0f;
+    float location_y = 44055.0f;
     int move_speed_x = 3;
     int move_speed_y = 3;
     int player_scale = 5;
@@ -937,8 +950,8 @@ public:
 class rail_vendor
 {
 public:
-    float location_x = 38050.0f;
-    float location_y = 43900.0f;
+    float location_x = 38395.0f;
+    float location_y = 44070.0f;
     int tile_scale = 5;
     Texture2D rail_vendor = LoadTexture("resources/images/item/rail_vendor/rail_vendor.png");
     void draw_rail_vendor()
@@ -966,7 +979,7 @@ int main()
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 
     int framesCounter = 0;
-    bool debug_mode = true;
+    bool debug_mode = false;
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Rails - PreAlpha 1");
     SetWindowIcon(LoadImage("resources/images/menu/icon.png"));
     SetTargetFPS(60);
