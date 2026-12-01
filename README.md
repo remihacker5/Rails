@@ -1,6 +1,4 @@
-![Alt](resources/images/menu/icon.png)
-
-# Rails 
+![Alt](resources/images/menu/logo_large.png)
 
 [![C++14](https://img.shields.io/badge/C++-14-00599C?logo=cplusplus&logoColor=white)](https://isocpp.org/)
 [![Raylib 5.0](https://img.shields.io/badge/Raylib-5.0-000000?logo=raylib&logoColor=white)](https://www.raylib.com/)
