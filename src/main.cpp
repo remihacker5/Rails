@@ -933,6 +933,20 @@ public:
         local_HUD.set_mouse(local_HUD);
     }
 };
+
+class rail_vendor
+{
+public:
+    float location_x = 38050.0f;
+    float location_y = 43900.0f;
+    int tile_scale = 5;
+    Texture2D rail_vendor = LoadTexture("resources/images/item/rail_vendor/rail_vendor.png");
+    void draw_rail_vendor()
+    {
+        DrawTexturePro(rail_vendor, {0.0f, 0.0f, (float)rail_vendor.width, (float)rail_vendor.height}, Rectangle{location_x, location_y, (float)rail_vendor.width * tile_scale, (float)rail_vendor.height * tile_scale}, Vector2{0, 0}, 0, WHITE);
+    }
+};
+
 /*
  ██████   ██████            ███
 ░░██████ ██████            ░░░
@@ -979,6 +993,7 @@ int main()
     railway local_railway = railway();
     HUD local_hud = HUD();
     cart local_cart = cart();
+    rail_vendor local_rail_vendor = rail_vendor();
     camera.target = Vector2{local_player.get_location_x(), local_player.get_location_y()};
     camera.offset = {SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f};
     camera.rotation = 0.0f;
@@ -1025,6 +1040,8 @@ int main()
 
         local_railway.draw_railway(view, rail_map, rail_row_starts, rail_map_width);
 
+        local_rail_vendor.draw_rail_vendor();
+
         local_player.draw_player(); // Draw the local player character
 
         // Handle player movement based on key inputs
@@ -1059,6 +1076,35 @@ int main()
             if (local_player.get_location_x() >= local_cart.location_x - 128 && local_player.get_location_x() <= local_cart.location_x - 16 + (16.0f * 5.0f) && local_player.get_location_y() >= local_cart.location_y - 128 && local_player.get_location_y() <= local_cart.location_y + (16.0f * 5.0f) + 16)
             {
                 local_player.in_cart = !local_player.in_cart;
+            }
+            if (local_player.get_location_x() >= local_rail_vendor.location_x - 128 && local_player.get_location_x() <= local_rail_vendor.location_x - 16 + (16.0f * 5.0f) && local_player.get_location_y() >= local_rail_vendor.location_y - 128 && local_player.get_location_y() <= local_rail_vendor.location_y + (16.0f * 5.0f) + 16)
+            {
+                // exchange gems for rails
+                if (local_hud.inventory[local_hud.active_slot - 1] == "Red Gem")
+                {
+                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
+                    local_hud.inventory_count[local_hud.active_slot - 1] = 5;
+                }
+                if (local_hud.inventory[local_hud.active_slot - 1] == "Blue Gem")
+                {
+                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
+                    local_hud.inventory_count[local_hud.active_slot - 1] = 5;
+                }
+                if (local_hud.inventory[local_hud.active_slot - 1] == "Green Gem")
+                {
+                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
+                    local_hud.inventory_count[local_hud.active_slot - 1] = 5;
+                }
+                if (local_hud.inventory[local_hud.active_slot - 1] == "White Gem")
+                {
+                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
+                    local_hud.inventory_count[local_hud.active_slot - 1] = 10;
+                }
+                if (local_hud.inventory[local_hud.active_slot - 1] == "Black Gem")
+                {
+                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
+                    local_hud.inventory_count[local_hud.active_slot - 1] = 20;
+                }
             }
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
