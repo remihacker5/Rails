@@ -981,6 +981,7 @@ int main()
     int framesCounter = 0;
     bool debug_mode = false;
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Rails - PreAlpha 1");
+    InitAudioDevice();
     SetWindowIcon(LoadImage("resources/images/menu/icon.png"));
     SetTargetFPS(60);
     log("Screen init SUCCESS");
@@ -988,16 +989,27 @@ int main()
     // 2 = run game
     // 3 = tutorial
     // 4 = settings
-    // 5 = credits
+    // 5 = exit
     int stage = 1;
     int tile_scale = 5;
+    Sound music = LoadSound("resources/audio/music/shadowboxing.mp3");
+    PlaySound(music);
     string world_map_path = "resources/world/map.txt";
     string rail_map_path = "resources/world/rail_map.txt";
     Texture2D rail_logo = LoadTexture("resources/images/menu/logo.png");
-    Texture2D play_button = LoadTexture("resources/images/menu/play.png");
-    Texture2D tutorial_button = LoadTexture("resources/images/menu/tutorial.png");
-    Texture2D settings_button = LoadTexture("resources/images/menu/settings.png");
-    Texture2D exit_button = LoadTexture("resources/images/menu/exit.png");
+    Texture2D play_button;
+    Texture2D tutorial_button;
+    Texture2D tutorial_page = LoadTexture("resources/images/menu/tutorial_page.png");
+    Texture2D settings_button;
+    Texture2D exit_button;
+    Texture2D play_button_unselected = LoadTexture("resources/images/menu/play.png");
+    Texture2D tutorial_button_unselected = LoadTexture("resources/images/menu/tutorial.png");
+    Texture2D settings_button_unselected = LoadTexture("resources/images/menu/settings.png");
+    Texture2D exit_button_unselected = LoadTexture("resources/images/menu/exit.png");
+    Texture2D play_button_selected = LoadTexture("resources/images/menu/play_highlight.png");
+    Texture2D tutorial_button_selected = LoadTexture("resources/images/menu/tutorial_highlight.png");
+    Texture2D settings_button_selected = LoadTexture("resources/images/menu/settings_highlight.png");
+    Texture2D exit_button_selected = LoadTexture("resources/images/menu/exit_highlight.png");
     string world_map = LoadFileText(world_map_path.c_str());
     string rail_map = LoadFileText(rail_map_path.c_str());
     vector<size_t> world_row_starts = get_row_starts(world_map);
@@ -1062,9 +1074,9 @@ int main()
             DrawTexturePro(settings_button, {0.0f, 0.0f, (float)settings_button.width, (float)settings_button.height}, Rectangle{160, 450, (float)settings_button.width * (tile_scale - 1), (float)settings_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
             DrawTexturePro(exit_button, {0.0f, 0.0f, (float)exit_button.width, (float)exit_button.height}, Rectangle{160, 550, (float)exit_button.width * (tile_scale - 1), (float)exit_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
             camera.target = Vector2{1270 / 2 + 80, 720 / 2};
-            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 250, (float)play_button.width * (tile_scale - 1), (float)play_button.height * (tile_scale - 1)}))
+            if (CheckCollisionPointRec(GetScreenToWorld2D(GetMousePosition(), camera), Rectangle{160, 250, (float)play_button.width * (tile_scale - 1), (float)play_button.height * (tile_scale - 1)}))
             {
-                play_button = LoadTexture("resources/images/menu/play_highlight.png");
+                play_button = play_button_selected;
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 {
                     stage = 2;
@@ -1085,11 +1097,11 @@ int main()
             }
             else
             {
-                play_button = LoadTexture("resources/images/menu/play.png");
+                play_button = play_button_unselected;
             }
-            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 350, (float)tutorial_button.width * (tile_scale - 1), (float)tutorial_button.height * (tile_scale - 1)}))
+            if (CheckCollisionPointRec(GetScreenToWorld2D(GetMousePosition(), camera), Rectangle{160, 350, (float)tutorial_button.width * (tile_scale - 1), (float)tutorial_button.height * (tile_scale - 1)}))
             {
-                tutorial_button = LoadTexture("resources/images/menu/tutorial_highlight.png");
+                tutorial_button = tutorial_button_selected;
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 {
                     stage = 3;
@@ -1097,31 +1109,30 @@ int main()
             }
             else
             {
-                tutorial_button = LoadTexture("resources/images/menu/tutorial.png");
+                tutorial_button = tutorial_button_unselected;
             }
-            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 450, (float)settings_button.width * (tile_scale - 1), (float)settings_button.height * (tile_scale - 1)}))
+            if (CheckCollisionPointRec(GetScreenToWorld2D(GetMousePosition(), camera), Rectangle{160, 450, (float)settings_button.width * (tile_scale - 1), (float)settings_button.height * (tile_scale - 1)}))
             {
-                settings_button = LoadTexture("resources/images/menu/settings_highlight.png");
+                settings_button = settings_button_selected;
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 {
-                    stage = 4;
                 }
             }
             else
             {
-                settings_button = LoadTexture("resources/images/menu/settings.png");
+                settings_button = settings_button_unselected;
             }
-            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 550, (float)exit_button.width * (tile_scale - 1), (float)exit_button.height * (tile_scale - 1)}))
+            if (CheckCollisionPointRec(GetScreenToWorld2D(GetMousePosition(), camera), Rectangle{160, 550, (float)exit_button.width * (tile_scale - 1), (float)exit_button.height * (tile_scale - 1)}))
             {
-                exit_button = LoadTexture("resources/images/menu/exit_highlight.png");
+                exit_button = exit_button_selected;
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 {
-                    stage = 5;
+                    break;
                 }
             }
             else
             {
-                exit_button = LoadTexture("resources/images/menu/exit.png");
+                exit_button = exit_button_unselected;
             }
         }
         local_terrain.draw_terrain(view, randomgrass, world_map, world_row_starts, world_map_width);
@@ -1246,6 +1257,19 @@ int main()
                 local_hud.active_slot = local_hud.inventory.size();
             }
         }
+
+        if (IsKeyPressed(KEY_M))
+        {
+            if (IsSoundPlaying(music))
+            {
+                StopSound(music);
+            }
+            else
+            {
+                PlaySound(music);
+            }
+        }
+
         local_cart.draw_cart();                                                       // Draw the cart
         local_cart.calculate_momentum(local_player, local_cart, rail_map, world_map); // calculate the cart's momentum based on player input and rail conditions
 
@@ -1264,14 +1288,36 @@ int main()
             DrawText(get_tile(local_player.get_location_x(), local_player.get_location_y(), rail_map, world_map, tile_scale).c_str(), 20, 50, 10, WHITE);
         }
 
-        if (stage == 2 or stage == 3)
+        if (stage == 2)
         {
             local_hud.draw_HUD(local_hud);
         }
-
+        if (stage == 3)
+        {
+            ClearBackground(BLACK);
+            camera.target = Vector2{SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f};
+            DrawTexturePro(tutorial_page, {0.0f, 0.0f, (float)tutorial_page.width, (float)tutorial_page.height}, Rectangle{0, 0, (float)tutorial_page.width, (float)tutorial_page.height}, Vector2{0, 0}, 0, WHITE);
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                stage = 2;
+                world_map_path = "resources/world/map.txt";
+                rail_map_path = "resources/world/rail_map.txt";
+                world_map = LoadFileText(world_map_path.c_str());
+                rail_map = LoadFileText(rail_map_path.c_str());
+                world_row_starts = get_row_starts(world_map);
+                world_map_width = get_map_width(world_map, world_row_starts);
+                rail_row_starts = get_row_starts(rail_map);
+                rail_map_width = get_map_width(rail_map, rail_row_starts);
+                local_player.set_location_x(38077.0f);
+                local_player.set_location_y(44055.0f);
+                local_cart.location_x = 38050.0f;
+                local_cart.location_y = 43900.0f;
+                camera.target = Vector2{SCREEN_WIDTH / 2 + 80, SCREEN_HEIGHT / 2};
+            }
+        }
         EndDrawing();
     }
-    if (stage == 2)
+    if (stage == 2 && rail_map_path == "resources/world/rail_map.txt")
     {
         save_rail_map(rail_map);
     }
