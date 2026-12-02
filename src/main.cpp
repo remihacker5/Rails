@@ -996,6 +996,8 @@ int main()
     Texture2D rail_logo = LoadTexture("resources/images/menu/logo.png");
     Texture2D play_button = LoadTexture("resources/images/menu/play.png");
     Texture2D tutorial_button = LoadTexture("resources/images/menu/tutorial.png");
+    Texture2D settings_button = LoadTexture("resources/images/menu/settings.png");
+    Texture2D exit_button = LoadTexture("resources/images/menu/exit.png");
     string world_map = LoadFileText(world_map_path.c_str());
     string rail_map = LoadFileText(rail_map_path.c_str());
     vector<size_t> world_row_starts = get_row_starts(world_map);
@@ -1014,7 +1016,6 @@ int main()
     camera.offset = {SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f};
     camera.rotation = 0.0f;
     camera.zoom = 1.0f;
-
 
     if (stage == 1)
     {
@@ -1053,11 +1054,75 @@ int main()
         ClearBackground(BLUE);
         WorldRect view = GetCameraWorldBounds(camera, SCREEN_WIDTH, SCREEN_HEIGHT);
 
-        if (stage == 1) {
+        if (stage == 1)
+        {
             DrawTexturePro(rail_logo, {0.0f, 0.0f, (float)rail_logo.width, (float)rail_logo.height}, Rectangle{40, 50, (float)rail_logo.width * tile_scale * 2, (float)rail_logo.height * tile_scale * 2}, Vector2{0, 0}, 0, WHITE);
             DrawTexturePro(play_button, {0.0f, 0.0f, (float)play_button.width, (float)play_button.height}, Rectangle{160, 250, (float)play_button.width * (tile_scale - 1), (float)play_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
             DrawTexturePro(tutorial_button, {0.0f, 0.0f, (float)tutorial_button.width, (float)tutorial_button.height}, Rectangle{160, 350, (float)tutorial_button.width * (tile_scale - 1), (float)tutorial_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
+            DrawTexturePro(settings_button, {0.0f, 0.0f, (float)settings_button.width, (float)settings_button.height}, Rectangle{160, 450, (float)settings_button.width * (tile_scale - 1), (float)settings_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
+            DrawTexturePro(exit_button, {0.0f, 0.0f, (float)exit_button.width, (float)exit_button.height}, Rectangle{160, 550, (float)exit_button.width * (tile_scale - 1), (float)exit_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
             camera.target = Vector2{1270 / 2 + 80, 720 / 2};
+            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 250, (float)play_button.width * (tile_scale - 1), (float)play_button.height * (tile_scale - 1)}))
+            {
+                play_button = LoadTexture("resources/images/menu/play_highlight.png");
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                {
+                    stage = 2;
+                    world_map_path = "resources/world/map.txt";
+                    rail_map_path = "resources/world/rail_map.txt";
+                    world_map = LoadFileText(world_map_path.c_str());
+                    rail_map = LoadFileText(rail_map_path.c_str());
+                    world_row_starts = get_row_starts(world_map);
+                    world_map_width = get_map_width(world_map, world_row_starts);
+                    rail_row_starts = get_row_starts(rail_map);
+                    rail_map_width = get_map_width(rail_map, rail_row_starts);
+                    local_player.set_location_x(38077.0f);
+                    local_player.set_location_y(44055.0f);
+                    local_cart.location_x = 38050.0f;
+                    local_cart.location_y = 43900.0f;
+                    camera.target = Vector2{SCREEN_WIDTH / 2 + 80, SCREEN_HEIGHT / 2};
+                }
+            }
+            else
+            {
+                play_button = LoadTexture("resources/images/menu/play.png");
+            }
+            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 350, (float)tutorial_button.width * (tile_scale - 1), (float)tutorial_button.height * (tile_scale - 1)}))
+            {
+                tutorial_button = LoadTexture("resources/images/menu/tutorial_highlight.png");
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                {
+                    stage = 3;
+                }
+            }
+            else
+            {
+                tutorial_button = LoadTexture("resources/images/menu/tutorial.png");
+            }
+            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 450, (float)settings_button.width * (tile_scale - 1), (float)settings_button.height * (tile_scale - 1)}))
+            {
+                settings_button = LoadTexture("resources/images/menu/settings_highlight.png");
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                {
+                    stage = 4;
+                }
+            }
+            else
+            {
+                settings_button = LoadTexture("resources/images/menu/settings.png");
+            }
+            if (CheckCollisionPointRec(GetMousePosition(), Rectangle{160, 550, (float)exit_button.width * (tile_scale - 1), (float)exit_button.height * (tile_scale - 1)}))
+            {
+                exit_button = LoadTexture("resources/images/menu/exit_highlight.png");
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                {
+                    stage = 5;
+                }
+            }
+            else
+            {
+                exit_button = LoadTexture("resources/images/menu/exit.png");
+            }
         }
         local_terrain.draw_terrain(view, randomgrass, world_map, world_row_starts, world_map_width);
 
@@ -1206,6 +1271,9 @@ int main()
 
         EndDrawing();
     }
-    save_rail_map(rail_map);
+    if (stage == 2)
+    {
+        save_rail_map(rail_map);
+    }
     CloseWindow();
 }
