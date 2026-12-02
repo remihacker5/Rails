@@ -989,10 +989,13 @@ int main()
     // 3 = tutorial
     // 4 = settings
     // 5 = credits
-    int stage = 2;
+    int stage = 1;
     int tile_scale = 5;
     string world_map_path = "resources/world/map.txt";
     string rail_map_path = "resources/world/rail_map.txt";
+    Texture2D rail_logo = LoadTexture("resources/images/menu/logo.png");
+    Texture2D play_button = LoadTexture("resources/images/menu/play.png");
+    Texture2D tutorial_button = LoadTexture("resources/images/menu/tutorial.png");
     string world_map = LoadFileText(world_map_path.c_str());
     string rail_map = LoadFileText(rail_map_path.c_str());
     vector<size_t> world_row_starts = get_row_starts(world_map);
@@ -1011,6 +1014,7 @@ int main()
     camera.offset = {SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f};
     camera.rotation = 0.0f;
     camera.zoom = 1.0f;
+
 
     if (stage == 1)
     {
@@ -1049,6 +1053,12 @@ int main()
         ClearBackground(BLUE);
         WorldRect view = GetCameraWorldBounds(camera, SCREEN_WIDTH, SCREEN_HEIGHT);
 
+        if (stage == 1) {
+            DrawTexturePro(rail_logo, {0.0f, 0.0f, (float)rail_logo.width, (float)rail_logo.height}, Rectangle{40, 50, (float)rail_logo.width * tile_scale * 2, (float)rail_logo.height * tile_scale * 2}, Vector2{0, 0}, 0, WHITE);
+            DrawTexturePro(play_button, {0.0f, 0.0f, (float)play_button.width, (float)play_button.height}, Rectangle{160, 250, (float)play_button.width * (tile_scale - 1), (float)play_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
+            DrawTexturePro(tutorial_button, {0.0f, 0.0f, (float)tutorial_button.width, (float)tutorial_button.height}, Rectangle{160, 350, (float)tutorial_button.width * (tile_scale - 1), (float)tutorial_button.height * (tile_scale - 1)}, Vector2{0, 0}, 0, WHITE);
+            camera.target = Vector2{1270 / 2 + 80, 720 / 2};
+        }
         local_terrain.draw_terrain(view, randomgrass, world_map, world_row_starts, world_map_width);
 
         local_railway.draw_railway(view, rail_map, rail_row_starts, rail_map_width);
