@@ -1,8 +1,5 @@
 *.exe
 *.dsym
-*.html
-*.wasm
-*.js
 *.tif
 main
 Rails
