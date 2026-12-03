@@ -21,7 +21,7 @@
 #
 #**************************************************************************************************
 
-.PHONY: all clean
+.PHONY: all web clean
 
 # Define required raylib variables
 PROJECT_NAME       ?= NextWorld
@@ -50,6 +50,11 @@ RAYLIB_H_INSTALL_PATH ?= $(DESTDIR)/include
 
 # Library type used for raylib: STATIC (.a) or SHARED (.so/.dll)
 RAYLIB_LIBTYPE        ?= STATIC
+
+# Web build options are evaluated by the `web` convenience target before
+# PLATFORM is switched to PLATFORM_WEB.
+RAYLIB_SOURCE_PATH ?= $(firstword $(wildcard ../raylib/src /home/remi/raylib/src $(RAYLIB_PATH)/src))
+RAYLIB_WEB_LIB     ?=
 
 # Build mode for project: DEBUG or RELEASE
 BUILD_MODE            ?= RELEASE
@@ -116,13 +121,8 @@ endif
 
 ifeq ($(PLATFORM),PLATFORM_WEB)
     # Emscripten required variables
-    EMSDK_PATH          ?= C:/emsdk
-    EMSCRIPTEN_VERSION  ?= 1.38.31
-    CLANG_VERSION       = e$(EMSCRIPTEN_VERSION)_64bit
-    PYTHON_VERSION      = 2.7.13.1_64bit\python-2.7.13.amd64
-    NODE_VERSION        = 8.9.1_64bit
-    export PATH         = $(EMSDK_PATH);$(EMSDK_PATH)\clang\$(CLANG_VERSION);$(EMSDK_PATH)\node\$(NODE_VERSION)\bin;$(EMSDK_PATH)\python\$(PYTHON_VERSION);$(EMSDK_PATH)\emscripten\$(EMSCRIPTEN_VERSION);C:\raylib\MinGW\bin:$$(PATH)
-    EMSCRIPTEN          = $(EMSDK_PATH)\emscripten\$(EMSCRIPTEN_VERSION)
+    EMSDK_PATH          ?=
+    RAYLIB_PATH         ?= /usr/local
 endif
 
 # Define raylib release directory for compiled library.
@@ -165,15 +165,17 @@ ifeq ($(PLATFORM),PLATFORM_RPI)
     endif
 endif
 ifeq ($(PLATFORM),PLATFORM_WEB)
-    # HTML5 emscripten compiler
-    # WARNING: To compile to HTML5, code must be redesigned 
-    # to use emscripten.h and emscripten_set_main_loop()
+    # HTML5 Emscripten compiler
     CC = emcc
+    MAKE = make
 endif
 
 # Define default make program: Mingw32-make
 MAKE = mingw32-make
 
+ifeq ($(PLATFORM),PLATFORM_WEB)
+    MAKE = make
+endif
 ifeq ($(PLATFORM),PLATFORM_DESKTOP)
     ifeq ($(PLATFORM_OS),LINUX)
         MAKE = make
@@ -224,27 +226,12 @@ ifeq ($(PLATFORM),PLATFORM_RPI)
     CFLAGS += -std=gnu99
 endif
 ifeq ($(PLATFORM),PLATFORM_WEB)
-    # -Os                        # size optimization
-    # -O2                        # optimization level 2, if used, also set --memory-init-file 0
-    # -s USE_GLFW=3              # Use glfw3 library (context/input management)
-    # -s ALLOW_MEMORY_GROWTH=1   # to allow memory resizing -> WARNING: Audio buffers could FAIL!
-    # -s TOTAL_MEMORY=16777216   # to specify heap memory size (default = 16MB)
-    # -s USE_PTHREADS=1          # multithreading support
-    # -s WASM=0                  # disable Web Assembly, emitted by default
-    # -s EMTERPRETIFY=1          # enable emscripten code interpreter (very slow)
-    # -s EMTERPRETIFY_ASYNC=1    # support synchronous loops by emterpreter
-    # -s FORCE_FILESYSTEM=1      # force filesystem to load/save files data
-    # -s ASSERTIONS=1            # enable runtime checks for common memory allocation errors (-O1 and above turn it off)
-    # --profiling                # include information for code profiling
-    # --memory-init-file 0       # to avoid an external memory initialization code file (.mem)
-    # --preload-file resources   # specify a resources folder for data compilation
-    CFLAGS += -Os -s USE_GLFW=3 -s TOTAL_MEMORY=16777216 --preload-file resources
-    ifeq ($(BUILD_MODE), DEBUG)
-        CFLAGS += -s ASSERTIONS=1 --profiling
+    CFLAGS += -Os -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES2 -Wno-c++11-narrowing
+    CFLAGS += -sUSE_GLFW=3 -sALLOW_MEMORY_GROWTH=1 -sFORCE_FILESYSTEM=1 -sMINIFY_HTML=0
+    CFLAGS += -sASYNCIFY=1 --preload-file resources@resources --shell-file web/shell.html
+    ifeq ($(BUILD_MODE),DEBUG)
+        CFLAGS += -sASSERTIONS=1 --profiling
     endif
-
-    # Define a custom shell .html and output extension
-    CFLAGS += --shell-file $(RAYLIB_PATH)/src/shell.html
     EXT = .html
 endif
 
@@ -253,6 +240,10 @@ endif
 INCLUDE_PATHS = -I. -I$(RAYLIB_PATH)/src -I$(RAYLIB_PATH)/src/external
 ifneq ($(wildcard /opt/homebrew/include/.*),)
     INCLUDE_PATHS += -I/opt/homebrew/include
+endif
+
+ifeq ($(PLATFORM),PLATFORM_WEB)
+    INCLUDE_PATHS = -I. -I$(RAYLIB_PATH)/include -I$(RAYLIB_PATH)/src -I$(RAYLIB_PATH)/src/external
 endif
 
 # Define additional directories containing required header files
@@ -272,6 +263,9 @@ ifeq ($(PLATFORM),PLATFORM_DESKTOP)
         # Precedence: immediately local, installed version, raysan5 provided libs -I$(RAYLIB_H_INSTALL_PATH) -I$(RAYLIB_PATH)/release/include
         INCLUDE_PATHS = -I$(RAYLIB_H_INSTALL_PATH) -I/usr/include -isystem. -isystem$(RAYLIB_PATH)/src -isystem$(RAYLIB_PATH)/release/include -isystem$(RAYLIB_PATH)/src/external
     endif
+endif
+ifeq ($(PLATFORM),PLATFORM_WEB)
+    INCLUDE_PATHS = -I. -I$(RAYLIB_PATH)/include -I$(RAYLIB_PATH)/src -I$(RAYLIB_PATH)/src/external
 endif
 
 # Define library paths containing required libs.
@@ -357,7 +351,7 @@ ifeq ($(PLATFORM),PLATFORM_RPI)
 endif
 ifeq ($(PLATFORM),PLATFORM_WEB)
     # Libraries for web (HTML5) compiling
-    LDLIBS = $(RAYLIB_RELEASE_PATH)/libraylib.bc
+    LDLIBS = $(RAYLIB_WEB_LIB)
 endif
 
 # Define a recursive wildcard function
@@ -386,8 +380,45 @@ endif
 all:
 	$(MAKE) $(MAKEFILE_PARAMS)
 
+# Web build convenience target. RAYLIB_WEB_LIB must point to a raylib archive
+# compiled with Emscripten (the normal desktop libraylib.a will not work).
+WEB_OUTPUT_DIR ?= web-build
+web:
+	@mkdir -p $(WEB_OUTPUT_DIR)
+	@command -v emcc >/dev/null || { echo "Error: emcc was not found in PATH"; exit 1; }
+	@if [ -n "$(RAYLIB_WEB_LIB)" ] && [ -f "$(RAYLIB_WEB_LIB)" ]; then \
+		LIB="$(RAYLIB_WEB_LIB)"; \
+	elif [ -n "$(RAYLIB_SOURCE_PATH)" ] && [ -f "$(RAYLIB_SOURCE_PATH)/Makefile" ]; then \
+		echo "Building Emscripten Raylib from $(RAYLIB_SOURCE_PATH)..."; \
+		mkdir -p "$(RAYLIB_SOURCE_PATH)/web"; \
+		$(MAKE) -C "$(RAYLIB_SOURCE_PATH)" PLATFORM=PLATFORM_WEB clean; \
+		$(MAKE) -C "$(RAYLIB_SOURCE_PATH)" PLATFORM=PLATFORM_WEB -j"$$(nproc)"; \
+		if [ -f "$(RAYLIB_SOURCE_PATH)/web/libraylib.web.a" ]; then \
+			LIB="$(RAYLIB_SOURCE_PATH)/web/libraylib.web.a"; \
+		else \
+			LIB="$(RAYLIB_SOURCE_PATH)/libraylib.a"; \
+		fi; \
+	else \
+		echo "Error: No Raylib Web source or libraylib.a was found."; \
+		echo "Set RAYLIB_SOURCE_PATH to the raylib/src directory, or RAYLIB_WEB_LIB to an Emscripten-built libraylib.a."; \
+		exit 1; \
+	fi; \
+	if [ ! -f "$$LIB" ]; then \
+		echo "Error: Raylib Web library was not produced: $$LIB"; \
+		exit 1; \
+	fi; \
+	WEB_RAYLIB_PATH="$(RAYLIB_PATH)"; \
+	if [ -n "$(RAYLIB_SOURCE_PATH)" ] && [ -d "$(RAYLIB_SOURCE_PATH)/.." ]; then \
+		WEB_RAYLIB_PATH="$$(cd "$(RAYLIB_SOURCE_PATH)/.." && pwd)"; \
+	fi; \
+	$(MAKE) PLATFORM=PLATFORM_WEB OUTPUT_NAME=$(WEB_OUTPUT_DIR)/Rails RAYLIB_PATH="$$WEB_RAYLIB_PATH" RAYLIB_WEB_LIB="$$LIB"
+
 # Project target defined by PROJECT_NAME
-$(OUTPUT_NAME)$(EXT): $(OBJS)
+ifeq ($(PLATFORM),PLATFORM_WEB)
+WEB_SHELL_DEP = web/shell.html
+endif
+
+$(OUTPUT_NAME)$(EXT): $(OBJS) $(WEB_SHELL_DEP)
 	$(CC) -o $(OUTPUT_NAME)$(EXT) $(OBJS) $(CFLAGS) $(INCLUDE_PATHS) $(LDFLAGS) $(LDLIBS) -D$(PLATFORM)
 
 # Compile source files
@@ -415,7 +446,8 @@ ifeq ($(PLATFORM),PLATFORM_RPI)
 	rm -fv *.o
 endif
 ifeq ($(PLATFORM),PLATFORM_WEB)
-	del *.o *.html *.js
+	rm -f *.o *.html *.js *.wasm *.data
+	rm -rf $(WEB_OUTPUT_DIR)
 endif
 	@echo Cleaning done
 

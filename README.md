@@ -70,13 +70,23 @@ make
 
 ### 🌐 Web
 
-A web build requires Emscripten and a Raylib build for HTML5. Configure
-`EMSDK_PATH`, `RAYLIB_PATH`, and the Makefile web options for your installed
-toolchain, then run:
+A web build requires Emscripten. Activate the SDK so `emcc` is in `PATH`, then
+run:
 
 ```sh
-make PLATFORM=PLATFORM_WEB
+make web
 ```
+
+The target uses Raylib source from `../raylib/src`, `/home/remi/raylib/src`, or
+`RAYLIB_PATH/src`. You can instead use an existing Emscripten-built library:
+
+```sh
+make web RAYLIB_WEB_LIB=/path/to/raylib/src/libraylib.a
+```
+
+The game and bundled resources are written to `web-build/`. Serve that folder
+over HTTP, for example with `python3 -m http.server 8080 -d web-build`, then
+open `http://localhost:8080/Rails.html`.
 
 ### 🛠️ Debug build
 
