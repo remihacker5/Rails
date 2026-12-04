@@ -13,11 +13,14 @@ Rails is a retro style 2D puzzle sandbox game, where you must explore railways, 
 
 <!-- Add planned features and development milestones here. -->
 - ~~Placing and removing rails~~
-- HUD and inventory
+- ~~HUD and inventory~~
+- Reorganize code to be easy to read
+- ~~Start Menu~~
+- Pause menu
+- character chooser and settings
+- Info system
 - Develop Story
 - NPCs, Structures, objects & entitys
-- Start Menu
-- Pause menu
 - Music
 - Game Art
 - Steam, Epic, GOG, Itch.io release
