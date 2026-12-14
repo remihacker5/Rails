@@ -1060,7 +1060,7 @@ int main()
         local_player.set_location_y(306);
         local_cart.location_x = 966;
         local_cart.location_y = 60;
-        camera.target = Vector2{SCREEN_WIDTH / 2 + 80, SCREEN_HEIGHT / 2};
+        camera.target = Vector2{SCREEN_WIDTH / 2.0f + 80.0f, SCREEN_HEIGHT / 2.0f};
     }
 
     while (WindowShouldClose() == false)
@@ -1107,7 +1107,7 @@ int main()
                     local_player.set_location_y(44055.0f);
                     local_cart.location_x = 38050.0f;
                     local_cart.location_y = 43900.0f;
-                    camera.target = Vector2{SCREEN_WIDTH / 2 + 80, SCREEN_HEIGHT / 2};
+                    camera.target = Vector2{SCREEN_WIDTH / 2.0f + 80.0f, SCREEN_HEIGHT / 2.0f};
                 }
             }
             else
