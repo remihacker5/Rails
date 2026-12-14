@@ -1,18 +1,4 @@
-// unoffical table of contents
-// get libraries
 
-// Declare classes and functions
-
-// in main function:
-// get player information
-// set everything up for game engine
-// create list of players
-// create list of objects
-// create world
-
-// While game running:
-// get updates
-// draw players, objects, world.
 
 #include <cmath>
 #include <iostream>
@@ -333,7 +319,7 @@ public:
     Texture2D grass2 = LoadTexture("resources/images/terrain/grass/grass2.png");
     Texture2D grass3 = LoadTexture("resources/images/terrain/grass/grass3.png");
     Texture2D grass4 = LoadTexture("resources/images/terrain/grass/grass4.png");
-    int tile_scale = 5;
+    int tile_scale = 5; //
     void draw_grass(float x, float y, int randomgrass)
     {
         if (randomgrass == 1)
@@ -840,6 +826,35 @@ public:
 
         DrawTexturePro(local_hud.toolselect, {0.0f, 0.0f, (float)local_hud.toolselect.width, (float)local_hud.toolselect.height}, Rectangle{(GetScreenWidth() / 2) - (((local_hud.toolbar.width * local_hud.hud_scale) / 2.0f) - 5.0f) + ((local_hud.toolselect.width * local_hud.hud_scale) * local_hud.active_slot) - (local_hud.toolselect.width * local_hud.hud_scale), GetScreenHeight() - (local_hud.toolselect.height * local_hud.hud_scale) - 5.0f, (float)local_hud.toolselect.width * local_hud.hud_scale, (float)local_hud.toolselect.height * local_hud.hud_scale}, Vector2{0, 0}, 0, WHITE);
     }
+    void exchange(HUD &local_hud)
+    {
+        // exchange gems for rails
+        if (local_hud.inventory[local_hud.active_slot - 1] == "Red Gem")
+        {
+            local_hud.inventory[local_hud.active_slot - 1] = "rail";
+            local_hud.inventory_count[local_hud.active_slot - 1] = 5;
+        }
+        if (local_hud.inventory[local_hud.active_slot - 1] == "Blue Gem")
+        {
+            local_hud.inventory[local_hud.active_slot - 1] = "rail";
+            local_hud.inventory_count[local_hud.active_slot - 1] = 5;
+        }
+        if (local_hud.inventory[local_hud.active_slot - 1] == "Green Gem")
+        {
+            local_hud.inventory[local_hud.active_slot - 1] = "rail";
+            local_hud.inventory_count[local_hud.active_slot - 1] = 5;
+        }
+        if (local_hud.inventory[local_hud.active_slot - 1] == "White Gem")
+        {
+            local_hud.inventory[local_hud.active_slot - 1] = "rail";
+            local_hud.inventory_count[local_hud.active_slot - 1] = 10;
+        }
+        if (local_hud.inventory[local_hud.active_slot - 1] == "Black Gem")
+        {
+            local_hud.inventory[local_hud.active_slot - 1] = "rail";
+            local_hud.inventory_count[local_hud.active_slot - 1] = 20;
+        }
+    }
 
     void play_mining_animation(int x, int y)
     {
@@ -1179,31 +1194,7 @@ int main()
             if (local_player.get_location_x() >= local_rail_vendor.location_x - 128 && local_player.get_location_x() <= local_rail_vendor.location_x - 16 + (16.0f * 5.0f) && local_player.get_location_y() >= local_rail_vendor.location_y - 128 && local_player.get_location_y() <= local_rail_vendor.location_y + (16.0f * 5.0f) + 16)
             {
                 // exchange gems for rails
-                if (local_hud.inventory[local_hud.active_slot - 1] == "Red Gem")
-                {
-                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
-                    local_hud.inventory_count[local_hud.active_slot - 1] = 5;
-                }
-                if (local_hud.inventory[local_hud.active_slot - 1] == "Blue Gem")
-                {
-                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
-                    local_hud.inventory_count[local_hud.active_slot - 1] = 5;
-                }
-                if (local_hud.inventory[local_hud.active_slot - 1] == "Green Gem")
-                {
-                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
-                    local_hud.inventory_count[local_hud.active_slot - 1] = 5;
-                }
-                if (local_hud.inventory[local_hud.active_slot - 1] == "White Gem")
-                {
-                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
-                    local_hud.inventory_count[local_hud.active_slot - 1] = 10;
-                }
-                if (local_hud.inventory[local_hud.active_slot - 1] == "Black Gem")
-                {
-                    local_hud.inventory[local_hud.active_slot - 1] = "rail";
-                    local_hud.inventory_count[local_hud.active_slot - 1] = 20;
-                }
+                local_hud.exchange(local_hud);
             }
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
